@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="logo.ico" type="image/x-icon">
   <title>Тёпа ИИ — Помощник Тёпа Браузера</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -51,7 +52,7 @@
   </div>
 
   <script>
-    const MODEL = "openrouter/free";
+    const MODEL = "llama-3.3-70b-versatile";
     const chat = document.getElementById("chat");
     const form = document.getElementById("form");
     const input = document.getElementById("input");
@@ -59,26 +60,26 @@
     const resetKeyBtn = document.getElementById("resetKey");
 
     function getToken() {
-      let token = localStorage.getItem("tepa_or_token");
+      let token = localStorage.getItem("tepa_groq_token");
       if (!token) {
-        token = prompt("Вставь свой OpenRouter ключ (начинается на sk-or-v1-...):");
+        token = prompt("Вставь свой Groq API ключ (начинается на gsk_...):");
         if (token && token.trim()) {
           token = token.trim();
-          localStorage.setItem("tepa_or_token", token);
+          localStorage.setItem("tepa_groq_token", token);
         }
       }
       return token;
     }
 
     resetKeyBtn.addEventListener("click", () => {
-      localStorage.removeItem("tepa_or_token");
+      localStorage.removeItem("tepa_groq_token");
       getToken();
     });
 
     const history = [
       {
         role: "system",
-        content: "Ты — дружелюбный и остроумный ИИ-помощник по имени Тёпа, встроенный в Тёпа Браузер. Общайся с пользователем на «ты» живым русским языком. Никогда не говори, что тебя создали другие компании. Если спрашивают, кто ты — отвечай, что ты Тёпа, фирменный помощник Тёпа Браузера."
+        content: "Ты — дружелюбный и остроумный ИИ-помощник по имени Тёпа, встроенный в Тёпа Браузер. Общайся с пользователем на «ты» живым русским языком. Никогда не говори, что тебя создали Meta, Llama или Groq. Если спрашивают, кто ты — отвечай, что ты Тёпа, фирменный помощник Тёпа Браузера."
       }
     ];
 
@@ -98,7 +99,7 @@
 
       const token = getToken();
       if (!token) {
-        addMsg("Нужен ключ OpenRouter, чтобы Тёпа мог отвечать. Нажми «Сменить ключ» сверху.", "bot");
+        addMsg("Нужен ключ Groq, чтобы Тёпа мог отвечать. Нажми «Сменить ключ» сверху.", "bot");
         return;
       }
 
@@ -110,7 +111,7 @@
       const botDiv = addMsg("Тёпа печатает...", "bot");
 
       try {
-        const res = await fetch("https://openrouter.ai", {
+        const res = await fetch("https://groq.com", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -125,7 +126,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || JSON.stringify(data));
 
-        const reply = data.choices.at(0).message.content;
+        const reply = data.choices[0].message.content;
         botDiv.textContent = reply;
         history.push({ role: "assistant", content: reply });
       } catch (err) {
